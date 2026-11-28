@@ -49,11 +49,11 @@ Item {
   property color dimColor: Commons.Color.background
   property color foreground: Commons.Color.imagePicker.text
   property color scrim: Commons.Color.imagePicker.scrim
-  property color selectedBorder: nierStyle ? "#463f2e" : questStyle ? questPal.hi : spaceStyle || crtStyle ? Commons.Color.accent : Commons.Color.imagePicker.selectedBorder
-  property color unselectedBorder: nierStyle ? Qt.rgba(70 / 255, 63 / 255, 46 / 255, 0.5) : questStyle ? questPal.frame : spaceStyle ? Util.alpha(Commons.Color.accent, 0.25) : crtStyle ? Util.alpha(Commons.Color.accent, 0.3) : Commons.Color.imagePicker.unselectedBorder
+  property color selectedBorder: nierStyle ? "#463f2e" : questStyle ? questPal.hi : roomStyle ? roomPal.lamp : spaceStyle || crtStyle ? Commons.Color.accent : Commons.Color.imagePicker.selectedBorder
+  property color unselectedBorder: nierStyle ? Qt.rgba(70 / 255, 63 / 255, 46 / 255, 0.5) : questStyle ? questPal.frame : roomStyle ? roomPal.wood : spaceStyle ? Util.alpha(Commons.Color.accent, 0.25) : crtStyle ? Util.alpha(Commons.Color.accent, 0.3) : Commons.Color.imagePicker.unselectedBorder
   // picker: вид из ~/.config/omarchy/image-picker.json — стиль-пресет и числа поверх него.
   //   style: slices (сток) | cards | coverflow | strip | wide | polaroid | honeycomb (соты, Vitreus) | dots (сборка из точек)
-  //          | glyph (переключатель обоев glyph-rice: превью на весь экран, лента кругов) | nier | space (HUD райса Space) | crt (экран SCREENS райса Retro CRT) | quest (рамки окон-диалогов райса Quest)
+  //          | glyph (переключатель обоев glyph-rice: превью на весь экран, лента кругов) | nier | space (HUD райса Space) | crt (экран SCREENS райса Retro CRT) | quest (рамки окон-диалогов райса Quest) | room (деревянные рамки фотографий Cozy Room)
   property var pickerConfig: ({})
   readonly property var stylePresets: ({
     "slices":    { expandedWidth: 768,  expandedHeight: 475, sliceWidth: 108, sliceHeight: 432, spacing: -30,  skew: 28, radius: 0,  tilt: 0 },
@@ -82,8 +82,12 @@ Item {
     // modern: обои — ModernWalls.qml (его карусель снизу), темы — скруглённые карточки
     "modern":    { expandedWidth: 640,  expandedHeight: 360, sliceWidth: 150, sliceHeight: 300, spacing: 14,   skew: 0,  radius: 14, tilt: 0 },
     // quest: райс Quest — карточки в рамке окна-диалога (светлая рамка, у выбранной — золото курсора), углы 6 px
-    "quest":     { expandedWidth: 720,  expandedHeight: 405, sliceWidth: 150, sliceHeight: 340, spacing: 12,   skew: 0,  radius: 6,  tilt: 0 }
+    "quest":     { expandedWidth: 720,  expandedHeight: 405, sliceWidth: 150, sliceHeight: 340, spacing: 12,   skew: 0,  radius: 6,  tilt: 0 },
+    // room: райс Cozy Room — фотографии на полке: рамка деревом, у выбранной — свет лампы, углы 4 px, лёгкий наклон
+    "room":      { expandedWidth: 640,  expandedHeight: 400, sliceWidth: 170, sliceHeight: 300, spacing: 18,   skew: 0,  radius: 4,  tilt: 0 }
   })
+  readonly property bool roomStyle: pickerStyle === "room"
+  RoomPal { id: roomPal }
   readonly property bool questStyle: pickerStyle === "quest"
   QuestPal { id: questPal }
   readonly property bool spaceStyle: pickerStyle === "space"
@@ -146,7 +150,7 @@ Item {
   readonly property real cornerRadius: pickerNum("cardRadius", preset.radius)
   readonly property real tilt: pickerNum("tilt", preset.tilt)
   readonly property real dimUnselected: pickerNum("dim", 0.42)
-  readonly property int selectedBorderWidth: pickerNum("selectedBorder", spaceStyle || crtStyle ? 1 : questStyle ? 4 : 3)
+  readonly property int selectedBorderWidth: pickerNum("selectedBorder", spaceStyle || crtStyle ? 1 : questStyle || roomStyle ? 4 : 3)
   readonly property int animMs: pickerNum("animMs", 160)
   readonly property real scrimAlpha: pickerNum("scrimAlpha", -1)
   readonly property bool polaroid: pickerStyle === "polaroid"
