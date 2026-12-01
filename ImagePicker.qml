@@ -49,11 +49,11 @@ Item {
   property color dimColor: Commons.Color.background
   property color foreground: Commons.Color.imagePicker.text
   property color scrim: Commons.Color.imagePicker.scrim
-  property color selectedBorder: nierStyle ? "#463f2e" : questStyle ? questPal.hi : roomStyle ? roomPal.lamp : hhStyle ? hhPal.ink : fxStyle ? fxPal.accent : spaceStyle || crtStyle ? Commons.Color.accent : Commons.Color.imagePicker.selectedBorder
-  property color unselectedBorder: nierStyle ? Qt.rgba(70 / 255, 63 / 255, 46 / 255, 0.5) : questStyle ? questPal.frame : roomStyle ? roomPal.wood : hhStyle ? hhPal.mid : fxStyle ? fxPal.dim : spaceStyle ? Util.alpha(Commons.Color.accent, 0.25) : crtStyle ? Util.alpha(Commons.Color.accent, 0.3) : Commons.Color.imagePicker.unselectedBorder
+  property color selectedBorder: nierStyle ? "#463f2e" : questStyle ? questPal.hi : roomStyle ? roomPal.lamp : hhStyle ? hhPal.ink : fxStyle ? fxPal.accent : angStyle ? Commons.Color.accent : spaceStyle || crtStyle ? Commons.Color.accent : Commons.Color.imagePicker.selectedBorder
+  property color unselectedBorder: nierStyle ? Qt.rgba(70 / 255, 63 / 255, 46 / 255, 0.5) : questStyle ? questPal.frame : roomStyle ? roomPal.wood : hhStyle ? hhPal.mid : fxStyle ? fxPal.dim : angStyle ? Util.alpha(Commons.Color.foreground, 0.3) : spaceStyle ? Util.alpha(Commons.Color.accent, 0.25) : crtStyle ? Util.alpha(Commons.Color.accent, 0.3) : Commons.Color.imagePicker.unselectedBorder
   // picker: вид из ~/.config/omarchy/image-picker.json — стиль-пресет и числа поверх него.
   //   style: slices (сток) | cards | coverflow | strip | wide | polaroid | honeycomb (соты, Vitreus) | dots (сборка из точек)
-  //          | glyph (переключатель обоев glyph-rice: превью на весь экран, лента кругов) | nier | space (HUD райса Space) | crt (экран SCREENS райса Retro CRT) | quest (рамки окон-диалогов райса Quest) | room (деревянные рамки фотографий Cozy Room) | handheld (рамки экрана консоли Handheld) | fantasy (картриджи фэнтези-консоли Fantasy: рамка красным акцентом)
+  //          | glyph (переключатель обоев glyph-rice: превью на весь экран, лента кругов) | nier | space (HUD райса Space) | crt (экран SCREENS райса Retro CRT) | quest (рамки окон-диалогов райса Quest) | room (деревянные рамки фотографий Cozy Room) | handheld (рамки экрана консоли Handheld) | fantasy (картриджи фэнтези-консоли Fantasy: рамка красным акцентом) | angelos (окна Win98 райса AngelOS: рамка акцентом)
   property var pickerConfig: ({})
   readonly property var stylePresets: ({
     "slices":    { expandedWidth: 768,  expandedHeight: 475, sliceWidth: 108, sliceHeight: 432, spacing: -30,  skew: 28, radius: 0,  tilt: 0 },
@@ -88,11 +88,14 @@ Item {
     // handheld: райс Handheld — прямые карточки в рамке цветом текста экрана, у остальных — средний тон
     "handheld":  { expandedWidth: 640,  expandedHeight: 360, sliceWidth: 150, sliceHeight: 300, spacing: 10,   skew: 0,  radius: 0,  tilt: 0 },
     // fantasy: райс Fantasy — прямые карточки-картриджи, выбранная в рамке красным акцентом редактора, у остальных — тусклый цвет палитры
-    "fantasy":   { expandedWidth: 640,  expandedHeight: 360, sliceWidth: 150, sliceHeight: 300, spacing: 12,   skew: 0,  radius: 0,  tilt: 0 }
+    "fantasy":   { expandedWidth: 640,  expandedHeight: 360, sliceWidth: 150, sliceHeight: 300, spacing: 12,   skew: 0,  radius: 0,  tilt: 0 },
+    // angelos: райс AngelOS (порт angelOS) — прямые карточки-окна Win98, выбранная в рамке акцента, у остальных — тёмный контур
+    "angelos":   { expandedWidth: 640,  expandedHeight: 360, sliceWidth: 150, sliceHeight: 300, spacing: 10,   skew: 0,  radius: 0,  tilt: 0 }
   })
   readonly property bool hhStyle: pickerStyle === "handheld"
   HhPal { id: hhPal }
   readonly property bool fxStyle: pickerStyle === "fantasy"
+  readonly property bool angStyle: pickerStyle === "angelos"
   FxPal { id: fxPal }
   readonly property bool roomStyle: pickerStyle === "room"
   RoomPal { id: roomPal }
@@ -158,7 +161,7 @@ Item {
   readonly property real cornerRadius: pickerNum("cardRadius", preset.radius)
   readonly property real tilt: pickerNum("tilt", preset.tilt)
   readonly property real dimUnselected: pickerNum("dim", 0.42)
-  readonly property int selectedBorderWidth: pickerNum("selectedBorder", spaceStyle || crtStyle ? 1 : questStyle || roomStyle || hhStyle || fxStyle ? 4 : 3)
+  readonly property int selectedBorderWidth: pickerNum("selectedBorder", spaceStyle || crtStyle ? 1 : questStyle || roomStyle || hhStyle || fxStyle || angStyle ? 4 : 3)
   readonly property int animMs: pickerNum("animMs", 160)
   readonly property real scrimAlpha: pickerNum("scrimAlpha", -1)
   readonly property bool polaroid: pickerStyle === "polaroid"
