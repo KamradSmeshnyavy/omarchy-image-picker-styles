@@ -90,7 +90,9 @@ Item {
     // fantasy: райс Fantasy — прямые карточки-картриджи, выбранная в рамке красным акцентом редактора, у остальных — тусклый цвет палитры
     "fantasy":   { expandedWidth: 640,  expandedHeight: 360, sliceWidth: 150, sliceHeight: 300, spacing: 12,   skew: 0,  radius: 0,  tilt: 0 },
     // angelos: райс AngelOS (порт angelOS) — прямые карточки-окна Win98, выбранная в рамке акцента, у остальных — тёмный контур
-    "angelos":   { expandedWidth: 640,  expandedHeight: 360, sliceWidth: 150, sliceHeight: 300, spacing: 10,   skew: 0,  radius: 0,  tilt: 0 }
+    "angelos":   { expandedWidth: 640,  expandedHeight: 360, sliceWidth: 150, sliceHeight: 300, spacing: 10,   skew: 0,  radius: 0,  tilt: 0 },
+    // mono: райс Mono (по мотивам agridyne/dotfiles-dt) — прямые карточки с углом 2 px, как острова его панелей
+    "mono":      { expandedWidth: 680,  expandedHeight: 382, sliceWidth: 140, sliceHeight: 300, spacing: 8,    skew: 0,  radius: 2,  tilt: 0 }
   })
   readonly property bool hhStyle: pickerStyle === "handheld"
   HhPal { id: hhPal }
