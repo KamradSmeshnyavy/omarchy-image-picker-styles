@@ -15,7 +15,8 @@ Item {
 
   required property var picker
   readonly property bool wallMode: !picker.filterable
-  readonly property var looks: ["dots", "mono", "color"]
+  // ascii / ascii-mono — символами CaskaydiaCove (своё, райс Wired; look.frag в kamradsmeshnyavy.background)
+  readonly property var looks: ["dots", "mono", "color", "ascii", "ascii-mono"]
 
   // Номера подходящих под фильтр картинок в порядке ленты.
   readonly property var list: {
