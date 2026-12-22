@@ -111,7 +111,7 @@ Item {
   // modern: его пикер обоев Modern (ModernWalls.qml) — карусель снизу с превью на весь экран; темы — каруселью
   readonly property bool modernStyle: pickerStyle === "modern"
   readonly property bool modernWallsMode: modernStyle && !showLabels
-  readonly property string crtFont: Qt.fontFamilies().indexOf("Terminess Nerd Font Mono") !== -1 ? "Terminess Nerd Font Mono" : "monospace"
+  readonly property string crtFont: ["DotMatrix Term", "Terminess Nerd Font Mono"].find(f => Qt.fontFamilies().indexOf(f) !== -1) || "monospace"
   readonly property string spaceFont: Qt.fontFamilies().indexOf("JetBrainsMono Nerd Font") !== -1 ? "JetBrainsMono Nerd Font" : "monospace"
   readonly property bool nierStyle: pickerStyle === "nier"
   readonly property string nierFont: Qt.fontFamilies().indexOf("Share Tech Mono") !== -1 ? "Share Tech Mono" : "monospace"

@@ -22,7 +22,7 @@ Item {
   readonly property color dim: a(fg, 0.5)
   readonly property color low: a(accent, 0.18)
   readonly property color line: a(accent, 0.55)
-  readonly property string font: Qt.fontFamilies().indexOf("Terminess Nerd Font Mono") !== -1 ? "Terminess Nerd Font Mono" : "monospace"
+  readonly property string font: ["DotMatrix Term", "Terminess Nerd Font Mono"].find(f => Qt.fontFamilies().indexOf(f) !== -1) || "monospace"
   readonly property int size: 14
 
   function focusIn() { keys.forceActiveFocus() }
