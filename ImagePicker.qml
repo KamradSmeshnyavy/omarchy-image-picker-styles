@@ -53,7 +53,7 @@ Item {
   property color unselectedBorder: nierStyle ? Qt.rgba(70 / 255, 63 / 255, 46 / 255, 0.5) : questStyle ? questPal.frame : roomStyle ? roomPal.wood : hhStyle ? hhPal.mid : fxStyle ? fxPal.dim : angStyle ? Util.alpha(Commons.Color.foreground, 0.3) : wiredStyle ? Util.alpha(Commons.Color.foreground, 0.2) : spaceStyle ? Util.alpha(Commons.Color.accent, 0.25) : crtStyle ? Util.alpha(Commons.Color.accent, 0.3) : Commons.Color.imagePicker.unselectedBorder
   // picker: вид из ~/.config/omarchy/image-picker.json — стиль-пресет и числа поверх него.
   //   style: slices (сток) | cards | coverflow | strip | wide | polaroid | honeycomb (соты, Vitreus) | dots (сборка из точек)
-  //          | glyph (переключатель обоев glyph-rice: превью на весь экран, лента кругов) | nier | space (HUD райса Space) | crt (экран SCREENS райса Retro CRT) | quest (рамки окон-диалогов райса Quest) | room (деревянные рамки фотографий Cozy Room) | handheld (рамки экрана консоли Handheld) | fantasy (картриджи фэнтези-консоли Fantasy: рамка красным акцентом) | angelos (окна Win98 райса AngelOS: рамка акцентом)
+  //          | glyph (переключатель обоев glyph-rice: превью на весь экран, лента кругов) | nier | space (HUD райса Space) | crt (экран SCREENS райса Retro CRT) | quest (рамки окон-диалогов райса Quest) | hex («ls -la» с превью-растром райса HEX) | room (деревянные рамки фотографий Cozy Room) | handheld (рамки экрана консоли Handheld) | fantasy (картриджи фэнтези-консоли Fantasy: рамка красным акцентом) | angelos (окна Win98 райса AngelOS: рамка акцентом)
   property var pickerConfig: ({})
   readonly property var stylePresets: ({
     "slices":    { expandedWidth: 768,  expandedHeight: 475, sliceWidth: 108, sliceHeight: 432, spacing: -30,  skew: 28, radius: 0,  tilt: 0 },
@@ -94,8 +94,11 @@ Item {
     // mono: райс Mono (по мотивам agridyne/dotfiles-dt) — прямые карточки с углом 2 px, как острова его панелей
     "mono":      { expandedWidth: 680,  expandedHeight: 382, sliceWidth: 140, sliceHeight: 300, spacing: 8,    skew: 0,  radius: 2,  tilt: 0 },
     // wired: райс Wired (по мотивам erdajt/hyprdots, своё) — прямые карточки с углом 6 px, как карточки его дашборда
-    "wired":     { expandedWidth: 720,  expandedHeight: 405, sliceWidth: 150, sliceHeight: 320, spacing: 10,   skew: 0,  radius: 6,  tilt: 0 }
+    "wired":     { expandedWidth: 720,  expandedHeight: 405, sliceWidth: 150, sliceHeight: 320, spacing: 10,   skew: 0,  radius: 6,  tilt: 0 },
+    // hex: райс HEX — «ls -la» с превью (HexFiles.qml) и для обоев, и для тем; числа не нужны
+    "hex":       { expandedWidth: 720,  expandedHeight: 450, sliceWidth: 150, sliceHeight: 320, spacing: 10,   skew: 0,  radius: 0,  tilt: 0 }
   })
+  readonly property bool hexStyle: pickerStyle === "hex"
   readonly property bool hhStyle: pickerStyle === "handheld"
   HhPal { id: hhPal }
   readonly property bool fxStyle: pickerStyle === "fantasy"
@@ -201,6 +204,7 @@ Item {
       if (root.glyphStyle && glyphView.item) glyphView.item.focusIn()
       else if (root.crtScreensMode && crtScreens.item) crtScreens.item.focusIn()
       else if (root.modernWallsMode && modernWalls.item) modernWalls.item.focusIn()
+      else if (root.hexStyle && hexFiles.item) hexFiles.item.focusIn()
       else carousel.forceActiveFocus()
     }
   }
@@ -242,12 +246,19 @@ Item {
     return ImagePickerModel.firstMatchingIndex(imageArray, effFilter)
   }
 
+  // picker: позиции среди отфильтрованных — одним проходом на всех. Раньше каждая из сотен карточек тем пересчитывала
+  // их от начала списка, и на каждой букве поиска оболочка замирала на секунды.
+  readonly property var positions: {
+    var out = [], n = 0
+    for (var i = 0; i < imageArray.length; i++) { out.push(n); if (itemMatches(i)) n++ }
+    return out
+  }
   function filteredPosition(index) {
-    return ImagePickerModel.filteredPosition(imageArray, index, effFilter)
+    return index >= 0 && index < positions.length ? positions[index] : 0
   }
 
   function selectedFilteredPosition() {
-    return ImagePickerModel.selectedFilteredPosition(imageArray, selectedIndex, effFilter)
+    return itemMatches(selectedIndex) ? filteredPosition(selectedIndex) : 0
   }
 
   function select(index, immediate) {
@@ -593,7 +604,7 @@ Item {
       anchors.fill: parent
       visible: root.opened && root.imagesLoaded && !root.glyphStyle && !root.modernWallsMode
       // picker: своя плотность затемнения фона (scrimAlpha), -1 — из темы.
-      color: root.nierStyle ? Qt.rgba(214 / 255, 207 / 255, 181 / 255, 0.9) : root.crtStyle ? Util.alpha(Commons.Color.background, 0.95)
+      color: root.hexStyle ? Util.alpha(Commons.Color.background, 0.6) : root.nierStyle ? Qt.rgba(214 / 255, 207 / 255, 181 / 255, 0.9) : root.crtStyle ? Util.alpha(Commons.Color.background, 0.95)
         : root.scrimAlpha >= 0 ? Util.alpha(root.scrim, root.scrimAlpha)
         : root.spaceStyle ? Util.alpha(Commons.Color.background, 0.82) : root.crtStyle ? Util.alpha(Commons.Color.background, 0.95) : root.scrim
     }
@@ -702,7 +713,7 @@ Item {
 
     Item {
       id: card
-      visible: root.opened && root.imagesLoaded && root.layoutSettled && root.imageArray.length > 0 && !root.glyphStyle && !root.crtScreensMode && !root.modernWallsMode
+      visible: root.opened && root.imagesLoaded && root.layoutSettled && root.imageArray.length > 0 && !root.glyphStyle && !root.crtScreensMode && !root.modernWallsMode && !root.hexStyle
       // honeycomb — почти весь экран: сетка сот.
       width: root.honeycomb ? parent.width - 120 : Math.min(parent.width - 80, root.expandedWidth + 13 * (root.sliceWidth + root.sliceSpacing) + 40)
       height: root.honeycomb ? parent.height - 140 : root.expandedHeight + Style.space(30) + root.bottomChromeHeight
@@ -769,7 +780,7 @@ Item {
           Component.onCompleted: forceActiveFocus()
 
           Repeater {
-            model: root.imageArray.length
+            model: root.hexStyle ? 0 : root.imageArray.length
 
             delegate: Item {
               id: item
@@ -1104,6 +1115,13 @@ Item {
       anchors.fill: parent
       active: root.modernWallsMode && root.opened && root.imagesLoaded
       sourceComponent: ModernWalls { picker: root }
+      onLoaded: item.focusIn()
+    }
+    Loader {
+      id: hexFiles
+      anchors.fill: parent
+      active: root.hexStyle && root.opened && root.imagesLoaded
+      sourceComponent: HexFiles { picker: root }
       onLoaded: item.focusIn()
     }
   }
