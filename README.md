@@ -18,6 +18,8 @@ unchanged.
 
 `modern` — his Modern wallpaper picker (`ModernWalls.qml`): a panel rising from the bottom, fading into the theme background, the picked wallpaper previewed full-screen, folder chips (all / favorites / his library / theme), a carousel with the current one larger, its name and its 16 pywal colors; Enter sets it through `omarchy-modern-colors --wallpaper` (recolors when the colors are Pywal); themes are still picked with the carousel.
 
+`caelestia` — for the Caelestia rice: wallpapers and themes open in the carousel of its own launcher (live preview on the desktop, arrows, search as you type); without its bar running — rounded cards.
+
 `crt` — his SCREENS picker (`CrtScreens.qml`): folders of his library (`omarchy-crt-library`), favorites, a 4-column grid tinted with the accent, a PREVIEW run through the tube filter, APPLY / FAVORITE / FILTER; themes are still picked with the carousel.
 
 ## Install

@@ -53,7 +53,7 @@ Item {
   property color unselectedBorder: nierStyle ? Qt.rgba(70 / 255, 63 / 255, 46 / 255, 0.5) : questStyle ? questPal.frame : roomStyle ? roomPal.wood : hhStyle ? hhPal.mid : fxStyle ? fxPal.dim : angStyle ? Util.alpha(Commons.Color.foreground, 0.3) : wiredStyle ? Util.alpha(Commons.Color.foreground, 0.2) : spaceStyle ? Util.alpha(Commons.Color.accent, 0.25) : crtStyle ? Util.alpha(Commons.Color.accent, 0.3) : Commons.Color.imagePicker.unselectedBorder
   // picker: вид из ~/.config/omarchy/image-picker.json — стиль-пресет и числа поверх него.
   //   style: slices (сток) | cards | coverflow | strip | wide | polaroid | honeycomb (соты, Vitreus) | dots (сборка из точек)
-  //          | glyph (переключатель обоев glyph-rice: превью на весь экран, лента кругов) | nier | space (HUD райса Space) | crt (экран SCREENS райса Retro CRT) | quest (рамки окон-диалогов райса Quest) | hex («ls -la» с превью-растром райса HEX) | room (деревянные рамки фотографий Cozy Room) | handheld (рамки экрана консоли Handheld) | fantasy (картриджи фэнтези-консоли Fantasy: рамка красным акцентом) | angelos (окна Win98 райса AngelOS: рамка акцентом)
+  //          | glyph (переключатель обоев glyph-rice: превью на весь экран, лента кругов) | nier | space (HUD райса Space) | crt (экран SCREENS райса Retro CRT) | quest (рамки окон-диалогов райса Quest) | hex («ls -la» с превью-растром райса HEX) | room (деревянные рамки фотографий Cozy Room) | handheld (рамки экрана консоли Handheld) | fantasy (картриджи фэнтези-консоли Fantasy: рамка красным акцентом) | angelos (окна Win98 райса AngelOS: рамка акцентом) | caelestia (карусель лаунчера Caelestia)
   property var pickerConfig: ({})
   readonly property var stylePresets: ({
     "slices":    { expandedWidth: 768,  expandedHeight: 475, sliceWidth: 108, sliceHeight: 432, spacing: -30,  skew: 28, radius: 0,  tilt: 0 },
@@ -96,8 +96,20 @@ Item {
     // wired: райс Wired (по мотивам erdajt/hyprdots, своё) — прямые карточки с углом 6 px, как карточки его дашборда
     "wired":     { expandedWidth: 720,  expandedHeight: 405, sliceWidth: 150, sliceHeight: 320, spacing: 10,   skew: 0,  radius: 6,  tilt: 0 },
     // hex: райс HEX — «ls -la» с превью (HexFiles.qml) и для обоев, и для тем; числа не нужны
-    "hex":       { expandedWidth: 720,  expandedHeight: 450, sliceWidth: 150, sliceHeight: 320, spacing: 10,   skew: 0,  radius: 0,  tilt: 0 }
+    "hex":       { expandedWidth: 720,  expandedHeight: 450, sliceWidth: 150, sliceHeight: 320, spacing: 10,   skew: 0,  radius: 0,  tilt: 0 },
+    // caelestia: райс Caelestia — обои и темы открываются каруселью его лаунчера (toCaelestia); числа — для остальных
+    // картинок и на случай, когда его бар не запущен
+    "caelestia": { expandedWidth: 720,  expandedHeight: 405, sliceWidth: 170, sliceHeight: 340, spacing: 12,   skew: 0,  radius: 21, tilt: 0 }
   })
+  // мост к оболочке Caelestia (она живёт в баре); true — карусель открыта, наш вид не нужен
+  Loader {
+    id: caeBridge
+    active: root.pickerStyle === "caelestia"
+    source: "file://" + Quickshell.env("HOME") + "/.local/share/omarchy-caelestia/shell/CaeBridge.qml"
+  }
+  function toCaelestia(what) {
+    return pickerStyle === "caelestia" && caeBridge.item ? caeBridge.item.call(what) === true : false
+  }
   readonly property bool hexStyle: pickerStyle === "hex"
   readonly property bool hhStyle: pickerStyle === "handheld"
   HhPal { id: hhPal }
@@ -388,6 +400,13 @@ Item {
   }
 
   function openSelector(nextImageDirs, nextImageRows, nextSelectedImage, nextSelectionFile, nextDoneFile, nextShowLabels, nextFilterable) {
+    // caelestia: обои темы — карусель сама их и ставит; вызвавший скрипт (omarchy-theme-bg-switcher) отпускаем,
+    // как при отмене. Каталоги он не передаёт — узнаём по пути первой картинки
+    if (/\/omarchy\/(current\/theme\/)?backgrounds\//.test(String(nextImageRows).split("\t")[0]) && toCaelestia("wallpapers")) {
+      closeSelector(nextDoneFile)
+      return
+    }
+
     if (requestActive && doneFile && doneFile !== nextDoneFile)
       finishDoneFile(doneFile)
 
@@ -501,6 +520,7 @@ Item {
     // Here the stock switcher does that: it builds the rows and opens this picker through
     // `image-selector open`, and the chosen theme is applied after it.
     if (args.source === "themes") {
+      if (toCaelestia("themes")) return
       if (!themeSwitchProc.running) themeSwitchProc.running = true
       return
     }
