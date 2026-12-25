@@ -506,6 +506,11 @@ Item {
     command: ["bash", "-c", "theme=$(omarchy-theme-switcher) && [[ -n $theme ]] && setsid -f omarchy-theme-set \"$theme\" >/dev/null 2>&1"]
   }
 
+  Process {
+    id: backgroundSwitchProc
+    command: ["bash", "-c", "background=$(omarchy-theme-bg-switcher) && [[ -n $background ]] && omarchy-theme-bg-set \"$background\""]
+  }
+
   // Lifecycle hooks invoked by omarchy-shell summon/hide. shell.summon(id,
   // payloadJson) hands the JSON to open() here; shell.hide(id) calls close().
   // The shell host owns the stable `image-selector` IPC target and forwards
@@ -522,6 +527,12 @@ Item {
     if (args.source === "themes") {
       if (toCaelestia("themes")) return
       if (!themeSwitchProc.running) themeSwitchProc.running = true
+      return
+    }
+    // Omarchy 4.6: the background menu does the same with {"source":"backgrounds"}.
+    if (args.source === "backgrounds") {
+      if (toCaelestia("wallpapers")) return
+      if (!backgroundSwitchProc.running) backgroundSwitchProc.running = true
       return
     }
     var dirs = String(args.imageDirs || imageDirs)
